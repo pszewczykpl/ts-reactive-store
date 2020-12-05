@@ -12,3 +12,7 @@ export const REDO_ACTION = "@@history/REDO";
 export function undoAction(): Action {
   return { type: UNDO_ACTION };
 }
+
+export function redoAction(): Action {
+  return { type: REDO_ACTION };
+}
