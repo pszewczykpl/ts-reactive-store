@@ -43,4 +43,8 @@ export class Store<TState, TAction extends Action = Action> {
       baseDispatch
     );
   }
+
+  public getState(): Readonly<TState> {
+    return this.state;
+  }
 }
