@@ -1,0 +1,46 @@
+import {
+  Action,
+  Dispatch,
+  EqualityFn,
+  Listener,
+  Middleware,
+  Reducer,
+  Unsubscribe,
+} from "./types";
+
+const defaultEquals = <T>(a: T, b: T): boolean => Object.is(a, b);
+
+export class Store<TState, TAction extends Action = Action> {
+  private state: TState;
+  private readonly reducer?: Reducer<TState, TAction>;
+  private readonly listeners: Array<Listener<Readonly<TState>>> = [];
+  private readonly dispatchPipeline: Dispatch<TAction>;
+
+  constructor(
+    initialState: TState,
+    reducer?: Reducer<TState, TAction>,
+    middlewares: Array<Middleware<TState, TAction>> = []
+  ) {
+    this.state = initialState;
+    this.reducer = reducer;
+
+    const baseDispatch: Dispatch<TAction> = (action: TAction): void => {
+      if (!this.reducer) {
+        throw new Error("Cannot dispatch actions on a Store initialized without a reducer.");
+      }
+      const nextState = this.reducer(this.state, action);
+      this.commit(nextState);
+    };
+
+    const api = {
+      getState: (): Readonly<TState> => this.getState(),
+      dispatch: (action: TAction): void => this.dispatch(action),
+    };
+
+    const chain = middlewares.map((mw) => mw(api));
+    this.dispatchPipeline = chain.reduceRight<Dispatch<TAction>>(
+      (next, mw) => mw(next),
+      baseDispatch
+    );
+  }
+}
