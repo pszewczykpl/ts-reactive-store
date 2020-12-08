@@ -47,4 +47,12 @@ export class Store<TState, TAction extends Action = Action> {
   public getState(): Readonly<TState> {
     return this.state;
   }
+
+  public setState(updater: TState | ((prev: Readonly<TState>) => TState)): void {
+    const nextState =
+      typeof updater === "function"
+        ? (updater as (prev: Readonly<TState>) => TState)(this.state)
+        : updater;
+    this.commit(nextState);
+  }
 }
