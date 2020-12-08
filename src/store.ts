@@ -55,4 +55,8 @@ export class Store<TState, TAction extends Action = Action> {
         : updater;
     this.commit(nextState);
   }
+
+  public dispatch(action: TAction): void {
+    this.dispatchPipeline(action);
+  }
 }
