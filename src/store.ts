@@ -59,4 +59,19 @@ export class Store<TState, TAction extends Action = Action> {
   public dispatch(action: TAction): void {
     this.dispatchPipeline(action);
   }
+
+  public subscribe(listener: Listener<Readonly<TState>>): Unsubscribe {
+    this.listeners.push(listener);
+    let active = true;
+    return (): void => {
+      if (!active) {
+        return;
+      }
+      active = false;
+      const idx = this.listeners.indexOf(listener);
+      if (idx !== -1) {
+        this.listeners.splice(idx, 1);
+      }
+    };
+  }
 }
