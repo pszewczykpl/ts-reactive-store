@@ -74,4 +74,20 @@ export class Store<TState, TAction extends Action = Action> {
       }
     };
   }
+
+  public select<TSelected>(
+    selector: (state: Readonly<TState>) => TSelected,
+    listener: Listener<TSelected>,
+    equals: EqualityFn<TSelected> = defaultEquals
+  ): Unsubscribe {
+    let lastSelected = selector(this.state);
+    return this.subscribe((nextState) => {
+      const nextSelected = selector(nextState);
+      if (!equals(lastSelected, nextSelected)) {
+        const prevSelected = lastSelected;
+        lastSelected = nextSelected;
+        listener(nextSelected, prevSelected);
+      }
+    });
+  }
 }
