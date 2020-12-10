@@ -90,4 +90,15 @@ export class Store<TState, TAction extends Action = Action> {
       }
     });
   }
+
+  private commit(nextState: TState): void {
+    if (Object.is(this.state, nextState)) {
+      return;
+    }
+    const prevState = this.state;
+    this.state = nextState;
+    for (const listener of this.listeners.slice()) {
+      listener(this.state, prevState);
+    }
+  }
 }
