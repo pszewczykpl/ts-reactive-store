@@ -45,3 +45,27 @@ function counterReducer(state: Readonly<CounterState>, action: CounterAction): C
   }
   return state as CounterState;
 }
+
+test("Store dispatches actions, supports setState, and notifies fine-grained selectors", () => {
+  const store = new Store<CounterState, CounterAction>(
+    { count: 0, label: "init" },
+    counterReducer
+  );
+
+  const countChanges: number[] = [];
+  const unsubscribe = store.select(
+    (s) => s.count,
+    (next) => countChanges.push(next)
+  );
+
+  store.dispatch({ type: "SET_LABEL", label: "updated" });
+  assert.deepStrictEqual(countChanges, []);
+
+  store.dispatch({ type: "INC", amount: 5 });
+  store.setState((prev) => ({ ...prev, count: prev.count + 2 }));
+  unsubscribe();
+  store.dispatch({ type: "INC", amount: 10 });
+
+  assert.deepStrictEqual(countChanges, [5, 7]);
+  assert.strictEqual(store.getState().count, 17);
+});
