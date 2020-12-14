@@ -69,3 +69,34 @@ test("Store dispatches actions, supports setState, and notifies fine-grained sel
   assert.deepStrictEqual(countChanges, [5, 7]);
   assert.strictEqual(store.getState().count, 17);
 });
+
+test("createSelector memoizes derived computations until inputs change", () => {
+  interface CartState {
+    items: Array<{ price: number; qty: number }>;
+    taxRate: number;
+    note: string;
+  }
+
+  const selectSubtotal = createSelector(
+    (s: Readonly<CartState>) => s.items,
+    (items) => items.reduce((sum, item) => sum + item.price * item.qty, 0)
+  );
+
+  const selectTotal = createSelector(
+    selectSubtotal,
+    (s: Readonly<CartState>) => s.taxRate,
+    (subtotal, taxRate) => Math.round(subtotal * (1 + taxRate) * 100) / 100
+  );
+
+  const items = [{ price: 20, qty: 2 }];
+  const s1: CartState = { items, taxRate: 0.23, note: "first" };
+  const s2: CartState = { items, taxRate: 0.23, note: "changed note only" };
+  const s3: CartState = { items: [{ price: 20, qty: 3 }], taxRate: 0.23, note: "qty changed" };
+
+  assert.strictEqual(selectTotal(s1), 49.2);
+  assert.strictEqual(selectTotal(s2), 49.2);
+  assert.strictEqual(selectTotal.recomputations(), 1);
+
+  assert.strictEqual(selectTotal(s3), 73.8);
+  assert.strictEqual(selectTotal.recomputations(), 2);
+});
