@@ -30,3 +30,18 @@ interface CounterState {
   count: number;
   label: string;
 }
+
+type CounterAction =
+  | { type: "INC"; amount: number }
+  | { type: "SET_LABEL"; label: string }
+  | Action;
+
+function counterReducer(state: Readonly<CounterState>, action: CounterAction): CounterState {
+  if (action.type === "INC") {
+    return { ...state, count: state.count + (action as { type: "INC"; amount: number }).amount };
+  }
+  if (action.type === "SET_LABEL") {
+    return { ...state, label: (action as { type: "SET_LABEL"; label: string }).label };
+  }
+  return state as CounterState;
+}
