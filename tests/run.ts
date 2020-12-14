@@ -25,3 +25,8 @@ function test(name: string, fn: () => void): void {
     console.log("[FAIL] " + name + ": " + msg);
   }
 }
+
+interface CounterState {
+  count: number;
+  label: string;
+}
