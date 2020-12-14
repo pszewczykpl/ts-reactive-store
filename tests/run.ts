@@ -100,3 +100,29 @@ test("createSelector memoizes derived computations until inputs change", () => {
   assert.strictEqual(selectTotal(s3), 73.8);
   assert.strictEqual(selectTotal.recomputations(), 2);
 });
+
+test("Middleware pipeline logs transitions and rejects invalid actions", () => {
+  const logged: string[] = [];
+  const rejected: string[] = [];
+
+  const validator = createValidationMiddleware<CounterState, CounterAction>(
+    (action) => action.type !== "INC" || (action as { type: "INC"; amount: number }).amount > 0,
+    (action) => rejected.push(action.type)
+  );
+  const logger = createLoggerMiddleware<CounterState, CounterAction>(({ action, prev, next }) => {
+    logged.push(action.type + ":" + String(prev.count) + "->" + String(next.count));
+  });
+
+  const store = new Store<CounterState, CounterAction>(
+    { count: 1, label: "a" },
+    counterReducer,
+    [validator, logger]
+  );
+
+  store.dispatch({ type: "INC", amount: -3 });
+  store.dispatch({ type: "INC", amount: 4 });
+
+  assert.deepStrictEqual(rejected, ["INC"]);
+  assert.deepStrictEqual(logged, ["INC:1->5"]);
+  assert.strictEqual(store.getState().count, 5);
+});
