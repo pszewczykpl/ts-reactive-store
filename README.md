@@ -9,3 +9,27 @@ A zero-dependency reactive state container written in TypeScript 3.9 for Node.js
 - Memoized `createSelector` to avoid redundant derived calculations
 - Composable middleware pipeline (`createLoggerMiddleware`, `createValidationMiddleware`)
 - `withHistory` higher-order reducer for undo/redo time-travel debugging
+
+## Requirements
+
+- Node.js 12+
+- TypeScript 3.9
+
+## Setup & Tests
+
+```bash
+npm install
+npm run build
+npm test
+```
+
+Example test output:
+
+```
+[PASS] Store dispatches actions, supports setState, and notifies fine-grained selectors
+[PASS] createSelector memoizes derived computations until inputs change
+[PASS] Middleware pipeline logs transitions and rejects invalid actions
+[PASS] withHistory enhancer supports undo, redo, and clears redo stack on new action
+
+Summary: 4 passed, 0 failed
+```
