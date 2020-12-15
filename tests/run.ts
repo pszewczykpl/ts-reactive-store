@@ -126,3 +126,25 @@ test("Middleware pipeline logs transitions and rejects invalid actions", () => {
   assert.deepStrictEqual(logged, ["INC:1->5"]);
   assert.strictEqual(store.getState().count, 5);
 });
+
+test("withHistory enhancer supports undo, redo, and clears redo stack on new action", () => {
+  const store = new Store(
+    createInitialHistory<CounterState>({ count: 0, label: "start" }),
+    withHistory(counterReducer)
+  );
+
+  store.dispatch({ type: "INC", amount: 1 });
+  store.dispatch({ type: "INC", amount: 2 });
+  assert.strictEqual(store.getState().present.count, 3);
+
+  store.dispatch(undoAction());
+  assert.strictEqual(store.getState().present.count, 1);
+
+  store.dispatch(redoAction());
+  assert.strictEqual(store.getState().present.count, 3);
+
+  store.dispatch(undoAction());
+  store.dispatch({ type: "INC", amount: 10 });
+  assert.strictEqual(store.getState().present.count, 11);
+  assert.strictEqual(store.getState().future.length, 0);
+});
