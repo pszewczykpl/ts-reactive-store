@@ -148,3 +148,8 @@ test("withHistory enhancer supports undo, redo, and clears redo stack on new act
   assert.strictEqual(store.getState().present.count, 11);
   assert.strictEqual(store.getState().future.length, 0);
 });
+
+console.log("\nSummary: " + String(passed) + " passed, " + String(failed) + " failed");
+if (failed > 0) {
+  process.exit(1);
+}
